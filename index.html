@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES-280 NIGHT TEAM Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #121212; color: #e0e0e0; }
+        .container { max-width: 1100px; margin: auto; background: #1e1e1e; padding: 20px; border-radius: 15px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); border: 1px solid #333; }
+        h2 { text-align: center; color: #4CAF50; letter-spacing: 1px; }
+        .controls { display: flex; justify-content: center; align-items: center; margin-bottom: 25px; gap: 15px; flex-wrap: wrap; background: #252525; padding: 15px; border-radius: 10px; }
+        label { font-weight: bold; color: #aaa; }
+        select { padding: 10px 20px; border-radius: 8px; border: 1px solid #444; background: #333; color: white; font-size: 16px; cursor: pointer; outline: none; }
+        select:hover { border-color: #4CAF50; }
+        .table-container { overflow-x: auto; margin-top: 10px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; background: #1e1e1e; }
+        th, td { border: 1px solid #333; padding: 12px 15px; text-align: left; }
+        th { background-color: #4CAF50; color: white; font-size: 13px; text-transform: uppercase; position: sticky; top: 0; }
+        tr:nth-child(even) { background-color: #252525; }
+        tr:hover { background-color: #2c2c2c; transition: 0.2s; }
+        .loader { text-align: center; color: #4CAF50; margin: 10px 0; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ES-280 NIGHT TEAM DASHBOARD</h2>
+    
+    <div class="controls">
+        <label for="tabSelector">Select Category:</label>
+        <select id="tabSelector" onchange="loadData(this.value)">
+            <option value="ATTENDANCE">ATTENDANCE</option>
+            <option value="AUDIT NIGHT">AUDIT NIGHT</option>
+            <option value="ROASTER">ROASTER</option>
+            <option value="AUDIT">AUDIT</option>
+            <option value="PRS TRACK">PRS TRACK</option>
+            <option value="Dashboard">DASHBOARD</option>
+        </select>
+    </div>
+
+    <div id="loader" class="loader">Fetching data...</div>
+    
+    <div class="table-container">
+        <table id="dataTable">
+            <thead><tr id="tableHeader"></tr></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const sheetId = '1to8gRD3hLqCe6MVRMAwjyHr4ZbtQA-jHpnNBrXiGHm4';
+
+    async function loadData(tabName) {
+        const loader = document.getElementById('loader');
+        const headerRow = document.getElementById('tableHeader');
+        const bodyRows = document.getElementById('tableBody');
+        
+        loader.style.display = 'block';
+        headerRow.innerHTML = '';
+        bodyRows.innerHTML = '';
+
+        // Google Visualization API URL
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+
+        try {
+            const response = await fetch(url);
+            const text = await response.text();
+            const json = JSON.parse(text.substr(47).slice(0, -2));
+            const data = json.table;
+
+            // Generate Headers
+            data.cols.forEach(col => {
+                let th = document.createElement('th');
+                th.innerText = col.label || '';
+                headerRow.appendChild(th);
+            });
+
+            // Generate Rows
+            data.rows.forEach(rowData => {
+                let tr = document.createElement('tr');
+                rowData.c.forEach(cell => {
+                    let td = document.createElement('td');
+                    // Handle null or formatted values
+                    td.innerText = cell ? (cell.f ? cell.f : (cell.v !== null ? cell.v : '')) : '';
+                    tr.appendChild(td);
+                });
+                bodyRows.appendChild(tr);
+            });
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Data load nahi hua. Check karein: \n1. Sheet "Anyone with link can view" honi chahiye.\n2. "Publish to Web" enabled honi chahiye.');
+        } finally {
+            loader.style.display = 'none';
+        }
+    }
+
+    // Default load pehla tab
+    window.onload = () => loadData('ATTENDANCE');
+</script>
+
+</body>
+</html>
