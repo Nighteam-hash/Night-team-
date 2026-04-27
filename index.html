@@ -5,29 +5,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ES-280 NIGHT TEAM Dashboard</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #121212; color: #e0e0e0; }
-        .container { max-width: 1100px; margin: auto; background: #1e1e1e; padding: 20px; border-radius: 15px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); border: 1px solid #333; }
-        h2 { text-align: center; color: #4CAF50; letter-spacing: 1px; }
-        .controls { display: flex; justify-content: center; align-items: center; margin-bottom: 25px; gap: 15px; flex-wrap: wrap; background: #252525; padding: 15px; border-radius: 10px; }
-        label { font-weight: bold; color: #aaa; }
-        select { padding: 10px 20px; border-radius: 8px; border: 1px solid #444; background: #333; color: white; font-size: 16px; cursor: pointer; outline: none; }
-        select:hover { border-color: #4CAF50; }
-        .table-container { overflow-x: auto; margin-top: 10px; border-radius: 8px; }
-        table { width: 100%; border-collapse: collapse; min-width: 600px; background: #1e1e1e; }
-        th, td { border: 1px solid #333; padding: 12px 15px; text-align: left; }
-        th { background-color: #4CAF50; color: white; font-size: 13px; text-transform: uppercase; position: sticky; top: 0; }
-        tr:nth-child(even) { background-color: #252525; }
-        tr:hover { background-color: #2c2c2c; transition: 0.2s; }
-        .loader { text-align: center; color: #4CAF50; margin: 10px 0; display: none; font-weight: bold; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 15px; }
+        
+        .container { max-width: 1200px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid #334155; }
+        
+        h2 { text-align: center; color: #38bdf8; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; border-bottom: 2px solid #334155; padding-bottom: 10px; }
+        
+        .controls { display: flex; flex-direction: column; align-items: center; margin-bottom: 25px; gap: 10px; background: #334155; padding: 15px; border-radius: 10px; }
+        label { font-size: 14px; color: #94a3b8; font-weight: bold; }
+        
+        select { width: 100%; max-width: 300px; padding: 12px; border-radius: 8px; border: 2px solid #38bdf8; background: #1e293b; color: white; font-size: 16px; cursor: pointer; outline: none; transition: 0.3s; }
+        select:focus { box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+
+        .table-container { overflow-x: auto; border-radius: 8px; background: #1e293b; margin-top: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 700px; font-size: 14px; }
+        th { background-color: #38bdf8; color: #0f172a; padding: 15px; text-align: left; position: sticky; top: 0; font-weight: bold; text-transform: uppercase; }
+        td { padding: 12px 15px; border-bottom: 1px solid #334155; white-space: nowrap; }
+        
+        tr:nth-child(even) { background-color: #1e293b; }
+        tr:nth-child(odd) { background-color: #263345; }
+        tr:hover { background-color: #334155; transition: 0.2s; }
+
+        .loader { text-align: center; color: #38bdf8; margin: 15px 0; display: none; font-weight: bold; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        
+        /* Mobile adjustment */
+        @media (max-width: 600px) {
+            h2 { font-size: 18px; }
+            td, th { padding: 10px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>ES-280 NIGHT TEAM DASHBOARD</h2>
+    <h2>ES-280 NIGHT TEAM</h2>
     
     <div class="controls">
-        <label for="tabSelector">Select Category:</label>
+        <label for="tabSelector">DATA CATEGORY CHUNEIN:</label>
         <select id="tabSelector" onchange="loadData(this.value)">
             <option value="ATTENDANCE">ATTENDANCE</option>
             <option value="AUDIT NIGHT">AUDIT NIGHT</option>
@@ -38,7 +55,7 @@
         </select>
     </div>
 
-    <div id="loader" class="loader">Fetching data...</div>
+    <div id="loader" class="loader">UPDATING DATA...</div>
     
     <div class="table-container">
         <table id="dataTable">
@@ -60,7 +77,6 @@
         headerRow.innerHTML = '';
         bodyRows.innerHTML = '';
 
-        // Google Visualization API URL
         const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
 
         try {
@@ -69,19 +85,16 @@
             const json = JSON.parse(text.substr(47).slice(0, -2));
             const data = json.table;
 
-            // Generate Headers
             data.cols.forEach(col => {
                 let th = document.createElement('th');
                 th.innerText = col.label || '';
                 headerRow.appendChild(th);
             });
 
-            // Generate Rows
             data.rows.forEach(rowData => {
                 let tr = document.createElement('tr');
                 rowData.c.forEach(cell => {
                     let td = document.createElement('td');
-                    // Handle null or formatted values
                     td.innerText = cell ? (cell.f ? cell.f : (cell.v !== null ? cell.v : '')) : '';
                     tr.appendChild(td);
                 });
@@ -90,13 +103,12 @@
 
         } catch (error) {
             console.error('Error:', error);
-            alert('Data load nahi hua. Check karein: \n1. Sheet "Anyone with link can view" honi chahiye.\n2. "Publish to Web" enabled honi chahiye.');
+            alert('Sheet check karein: "Publish to Web" aur "Anyone with link" honi chahiye!');
         } finally {
             loader.style.display = 'none';
         }
     }
 
-    // Default load pehla tab
     window.onload = () => loadData('ATTENDANCE');
 </script>
 
